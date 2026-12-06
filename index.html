@@ -646,6 +646,159 @@ footer {
         font-size: 42px;
     }
 }
+
+
+/* INTERACTIVE 3D ABOUT ME ROOM */
+
+.room-experience {
+    position: relative;
+    overflow: hidden;
+    border: 3px solid white;
+    border-radius: 28px;
+    background: linear-gradient(145deg, #fbe3ef, #e6f6ff);
+    box-shadow: 0 18px 50px #bcaac533;
+}
+
+.room-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 20px;
+    background: #ffffffd9;
+    color: #b45f8c;
+    font-weight: 900;
+}
+
+.room-toolbar button {
+    border: 1px solid #f2c6dc;
+    background: #fff5fa;
+    color: #a95d85;
+    padding: 8px 14px;
+    border-radius: 20px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+#roomViewer {
+    position: relative;
+    width: 100%;
+    height: min(70vh, 680px);
+    min-height: 420px;
+    overflow: hidden;
+    cursor: grab;
+}
+
+#roomViewer:active {
+    cursor: grabbing;
+}
+
+#roomViewer canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+#roomLoading,
+#roomError {
+    position: absolute;
+    z-index: 3;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 25px;
+    text-align: center;
+    color: #8e6481;
+    font-weight: 900;
+    background: linear-gradient(145deg, #fbe3ef, #e6f6ff);
+}
+
+#roomError[hidden] {
+    display: none;
+}
+
+.room-hint {
+    padding: 12px;
+    text-align: center;
+    background: #ffffffd9;
+    color: #93869e;
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.room-info {
+    position: absolute;
+    z-index: 5;
+    right: 18px;
+    bottom: 58px;
+    width: min(330px, calc(100% - 36px));
+    padding: 24px;
+    border: 2px solid white;
+    border-radius: 22px;
+    background: #fffaffed;
+    box-shadow: 0 12px 35px #806d8c33;
+    backdrop-filter: blur(12px);
+    transition: .2s;
+}
+
+.room-info.is-hidden {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(12px);
+}
+
+.room-info small {
+    color: #cc83a9;
+    font-weight: 900;
+    letter-spacing: 2px;
+    font-size: 10px;
+}
+
+.room-info h2 {
+    margin: 8px 24px 8px 0;
+    color: #b45f8c;
+}
+
+.room-info p {
+    color: #82728f;
+    line-height: 1.7;
+}
+
+.room-info-close {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    border: none;
+    background: transparent;
+    color: #b45f8c;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+.room-marker-label {
+    padding: 5px 10px;
+    border: 1px solid white;
+    border-radius: 18px;
+    background: #fffaf2ef;
+    color: #a65380;
+    font: 900 12px 'Nunito', sans-serif;
+    white-space: nowrap;
+    box-shadow: 0 3px 12px #806d8c44;
+    pointer-events: none;
+    transform: translateY(-25px);
+}
+
+@media(max-width: 600px) {
+    #roomViewer {
+        height: 62vh;
+        min-height: 380px;
+    }
+
+    .room-info {
+        right: 12px;
+        bottom: 52px;
+        width: calc(100% - 24px);
+    }
+}
 </style>
 </head>
 
@@ -854,42 +1007,76 @@ footer {
 </div>
 </section>
 
-<!-- ABOUT PAGE -->
+<!-- INTERACTIVE 3D ABOUT PAGE -->
 
 <section class="page" id="about">
+
 <div class="container">
 
     <div class="heading">
-        <small>Title here</small>
-        <h1>About Me ♡</h1>
-        <p>text here</p>
+        <small>GET TO KNOW ME</small>
+        <h1>My Little World ♡</h1>
+        <p>
+            Explore my room and discover little things about me!
+            Click the glowing markers to learn more.
+        </p>
     </div>
 
-    <div class="card">
-        <h2>text here</h2>
+    <div class="room-experience">
 
-        <p>
-            text here
-        </p>
+        <div class="room-toolbar">
+            <span>✧ Explore my room ✧</span>
 
-        <br>
+            <button id="roomReset">
+                Reset View
+            </button>
+        </div>
 
-        <h2>text here</h2>
+        <div id="roomViewer">
 
-        <p>
-            text here
-        </p>
+            <div id="roomLoading">
+                ♡ Loading my little world...
+            </div>
 
-        <br>
+            <div id="roomError" hidden>
+                Could not load the 3D room.
+                Please check that pink room.glb is uploaded.
+            </div>
 
-        <h2>text</h2>
+        </div>
 
-        <p>
-            text here
-        </p>
+        <div class="room-hint">
+            ✦ Click a marker · Drag to rotate · Scroll to zoom ✦
+        </div>
+
+        <aside class="room-info" id="roomInfo">
+
+            <button
+                type="button"
+                class="room-info-close"
+                id="roomInfoClose"
+            >
+                ×
+            </button>
+
+            <small id="roomInfoKicker">
+                A LITTLE ABOUT ME
+            </small>
+
+            <h2 id="roomInfoTitle">
+                Welcome ♡
+            </h2>
+
+            <p id="roomInfoText">
+                Text goes here.
+            </p>
+
+        </aside>
+
     </div>
 
 </div>
+
 </section>
 
 <!-- LORE PAGE -->
@@ -1216,5 +1403,479 @@ if (initialPage && document.getElementById(initialPage)) {
 
 </script>
 
+
+<script type="module">
+
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
+
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+import {
+    CSS2DRenderer,
+    CSS2DObject
+} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/renderers/CSS2DRenderer.js';
+
+
+const viewer = document.getElementById('roomViewer');
+
+const loading = document.getElementById('roomLoading');
+
+const errorBox = document.getElementById('roomError');
+
+const info = document.getElementById('roomInfo');
+
+const infoTitle = document.getElementById('roomInfoTitle');
+
+const infoText = document.getElementById('roomInfoText');
+
+const infoKicker = document.getElementById('roomInfoKicker');
+
+
+// SCENE
+
+const scene = new THREE.Scene();
+
+scene.background = new THREE.Color('#f8e8f2');
+
+
+// CAMERA
+
+const camera = new THREE.PerspectiveCamera(
+    42,
+    1,
+    0.1,
+    100
+);
+
+camera.position.set(9.5, 7.4, 10.5);
+
+
+// RENDERER
+
+const renderer = new THREE.WebGLRenderer({
+    antialias: true,
+    alpha: false
+});
+
+renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio, 2)
+);
+
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+
+renderer.toneMappingExposure = 1.15;
+
+viewer.appendChild(renderer.domElement);
+
+
+// TEXT LABEL RENDERER
+
+const labelRenderer = new CSS2DRenderer();
+
+labelRenderer.domElement.style.position = 'absolute';
+
+labelRenderer.domElement.style.inset = '0';
+
+labelRenderer.domElement.style.pointerEvents = 'none';
+
+viewer.appendChild(labelRenderer.domElement);
+
+
+// CAMERA CONTROLS
+
+const controls = new OrbitControls(
+    camera,
+    renderer.domElement
+);
+
+controls.target.set(0, 2.1, 0);
+
+controls.enableDamping = true;
+
+controls.dampingFactor = 0.06;
+
+controls.minDistance = 7;
+
+controls.maxDistance = 19;
+
+controls.maxPolarAngle = Math.PI * 0.49;
+
+
+// LIGHTING
+
+scene.add(
+    new THREE.HemisphereLight(
+        0xffffff,
+        0xc9a2ba,
+        2.1
+    )
+);
+
+const keyLight = new THREE.DirectionalLight(
+    0xffffff,
+    2.4
+);
+
+keyLight.position.set(5, 10, 7);
+
+scene.add(keyLight);
+
+
+const fillLight = new THREE.PointLight(
+    0xffc8e2,
+    45,
+    18
+);
+
+fillLight.position.set(-4, 5, 3);
+
+scene.add(fillLight);
+
+
+// CLICKABLE MARKERS
+
+const raycaster = new THREE.Raycaster();
+
+const pointer = new THREE.Vector2();
+
+const clickableMarkers = [];
+
+const markerGroup = new THREE.Group();
+
+scene.add(markerGroup);
+
+
+// ABOUT ME INFORMATION
+// Edit the titles and text whenever you want.
+
+const topics = [
+
+    {
+        id: 'bed',
+        title: 'My Cozy Bed',
+        kicker: 'COMFORT ZONE',
+        text: 'Text goes here.',
+        position: [-2.55, 1.45, -1.15]
+    },
+
+    {
+        id: 'desk',
+        title: 'My Desk Setup',
+        kicker: 'MY CREATIVE SPACE',
+        text: 'Text goes here.',
+        position: [2.05, 2.0, -2.05]
+    },
+
+    {
+        id: 'window',
+        title: 'The Window',
+        kicker: 'A LITTLE VIEW',
+        text: 'Text goes here.',
+        position: [-3.58, 3.0, 0.55]
+    },
+
+    {
+        id: 'books',
+        title: 'Books & Treasures',
+        kicker: 'THINGS I LOVE',
+        text: 'Text goes here.',
+        position: [-0.72, 2.0, -2.82]
+    },
+
+    {
+        id: 'cozy',
+        title: 'My Cozy Corner',
+        kicker: 'SLOW DOWN',
+        text: 'Text goes here.',
+        position: [-1.45, 1.1, 1.55]
+    },
+
+    {
+        id: 'decor',
+        title: 'Little Decorations',
+        kicker: 'THE DETAILS',
+        text: 'Text goes here.',
+        position: [3.0, 1.25, 1.25]
+    }
+
+];
+
+
+// DISPLAY INFORMATION
+
+function showTopic(topic) {
+
+    infoKicker.textContent = topic.kicker;
+
+    infoTitle.textContent = topic.title;
+
+    infoText.textContent = topic.text;
+
+    info.classList.remove('is-hidden');
+
+}
+
+
+// CREATE MARKERS
+
+function makeMarker(topic) {
+
+    const markerMaterial = new THREE.MeshBasicMaterial({
+
+        color: 0xff70b5,
+
+        transparent: true,
+
+        opacity: 0.88,
+
+        depthTest: false
+
+    });
+
+    const marker = new THREE.Mesh(
+
+        new THREE.SphereGeometry(
+            0.105,
+            20,
+            20
+        ),
+
+        markerMaterial
+
+    );
+
+    marker.position.set(...topic.position);
+
+    marker.userData.topic = topic;
+
+    marker.renderOrder = 20;
+
+
+    // GLOWING HALO
+
+    const halo = new THREE.Mesh(
+
+        new THREE.SphereGeometry(
+            0.18,
+            20,
+            20
+        ),
+
+        new THREE.MeshBasicMaterial({
+
+            color: 0xffb5d8,
+
+            transparent: true,
+
+            opacity: 0.22,
+
+            depthTest: false
+
+        })
+
+    );
+
+    marker.add(halo);
+
+
+    // MARKER LABEL
+
+    const labelElement = document.createElement('div');
+
+    labelElement.className = 'room-marker-label';
+
+    labelElement.textContent = topic.title;
+
+    const label = new CSS2DObject(labelElement);
+
+    label.position.set(0, 0.22, 0);
+
+    marker.add(label);
+
+
+    markerGroup.add(marker);
+
+    clickableMarkers.push(marker);
+
+}
+
+
+// CREATE ALL MARKERS
+
+topics.forEach(makeMarker);
+
+
+// LOAD 3D ROOM
+
+const loader = new GLTFLoader();
+
+loader.load(
+
+    './pink%20room.glb',
+
+    (gltf) => {
+
+        const roomModel = gltf.scene;
+
+        scene.add(roomModel);
+
+        const bounds = new THREE.Box3().setFromObject(roomModel);
+
+        const center = bounds.getCenter(
+            new THREE.Vector3()
+        );
+
+        controls.target.set(
+            center.x,
+            2.0,
+            center.z
+        );
+
+        camera.lookAt(controls.target);
+
+        loading.remove();
+
+        resize();
+
+    },
+
+    undefined,
+
+    (error) => {
+
+        console.error(
+            'Could not load pink room.glb:',
+            error
+        );
+
+        loading.remove();
+
+        errorBox.hidden = false;
+
+    }
+
+);
+
+
+// RESPONSIVE VIEWPORT
+
+function resize() {
+
+    const width = viewer.clientWidth;
+
+    const height = viewer.clientHeight;
+
+    camera.aspect = width / height;
+
+    camera.updateProjectionMatrix();
+
+    renderer.setSize(width, height);
+
+    labelRenderer.setSize(width, height);
+
+}
+
+new ResizeObserver(resize).observe(viewer);
+
+resize();
+
+
+// CLICK DETECTION
+
+renderer.domElement.addEventListener(
+    'pointerup',
+    (event) => {
+
+        const rect = renderer.domElement.getBoundingClientRect();
+
+        pointer.x =
+            ((event.clientX - rect.left) / rect.width) * 2 - 1;
+
+        pointer.y =
+            -((event.clientY - rect.top) / rect.height) * 2 + 1;
+
+        raycaster.setFromCamera(pointer, camera);
+
+        const hits = raycaster.intersectObjects(
+            clickableMarkers,
+            false
+        );
+
+        if (hits.length) {
+
+            showTopic(
+                hits[0].object.userData.topic
+            );
+
+        }
+
+    }
+);
+
+
+// CLOSE INFORMATION PANEL
+
+document.getElementById('roomInfoClose')
+    .addEventListener('click', () => {
+
+        info.classList.add('is-hidden');
+
+    });
+
+
+// RESET CAMERA
+
+document.getElementById('roomReset')
+    .addEventListener('click', () => {
+
+        camera.position.set(9.5, 7.4, 10.5);
+
+        controls.target.set(0, 2.1, 0);
+
+        controls.update();
+
+        info.classList.remove('is-hidden');
+
+        infoKicker.textContent = 'A LITTLE ABOUT ME';
+
+        infoTitle.textContent = 'Welcome ♡';
+
+        infoText.textContent =
+            'Choose something in the room to read about. Text goes here.';
+
+    });
+
+
+// ANIMATION
+
+function animate() {
+
+    requestAnimationFrame(animate);
+
+    controls.update();
+
+    const pulse =
+        1 + Math.sin(performance.now() * 0.003) * 0.12;
+
+    clickableMarkers.forEach(marker => {
+
+        marker.children[0].scale.setScalar(pulse);
+
+    });
+
+    renderer.render(scene, camera);
+
+    labelRenderer.render(scene, camera);
+
+}
+
+animate();
+
+</script>
+    
 </body>
 </html>
