@@ -521,6 +521,34 @@ nav button.active {
     font-weight: 900;
 }
 
+/* GALLERY IMAGE PROTECTION */
+
+.gallery-item {
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.gallery-item img {
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.gallery-item::after {
+    content: "© VTuber Name • Do Not Repost";
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: rgba(255, 255, 255, 0.75);
+    font-size: 15px;
+    font-weight: 900;
+    text-shadow: 0 2px 5px #00000055;
+    pointer-events: none;
+    z-index: 2;
+}
+
 /* SOCIALS */
 
 .social-grid {
@@ -818,6 +846,7 @@ footer {
         <button data-page="lore">Lore</button>
         <button data-page="schedule">Schedule</button>
         <button data-page="gallery">Gallery</button>
+        <button data-page="credits">Credits</button>
         <button data-page="socials">Socials</button>
     </nav>
 </header>
@@ -1186,6 +1215,32 @@ footer {
         <p>text here</p>
     </div>
 
+    <!-- GALLERY UPLOAD -->
+
+<div class="card" style="margin-bottom: 25px;">
+
+    <h2>Upload Gallery Artwork ♡</h2>
+
+    <p>
+        Add artwork and images to the gallery.
+    </p>
+
+    <br>
+
+    <label class="pink-button" for="galleryUpload">
+        ＋ Choose Images
+    </label>
+
+    <input
+        type="file"
+        id="galleryUpload"
+        accept="image/*"
+        multiple
+        hidden
+    >
+
+</div>
+
     <div class="gallery">
 
         <div class="gallery-item">
@@ -1212,6 +1267,113 @@ footer {
             <span>Behind The Scenes???</span>
         </div>
 
+    </div>
+
+</div>
+</section>
+
+<!-- CREDITS PAGE -->
+
+<section class="page" id="credits">
+<div class="container">
+
+    <div class="heading">
+        <small>The People behind my art</small>
+        <h1>Credits & Thank You! ♡</h1>
+        <p>
+            (example text) This page is dedicated to the talented artists and creators
+            who helped bring my VTuber character and world to life.
+            Please show them some love!
+        </p>
+    </div>
+
+    <div class="lore-grid">
+
+        <div class="card lore-card">
+            <h2>🎀 Live2D Model Artist</h2>
+            <p>
+                Artist: Artist Name Here
+                <br><br>
+                Created my VTuber character illustration.
+                <br><br>
+                <a href="ARTIST LINK HERE" target="_blank" rel="noopener">
+                    Visit their page ↗
+                </a>
+            </p>
+        </div>
+
+        <div class="card lore-card">
+            <h2>✨ Live2D Rigger</h2>
+            <p>
+                Artist: Artist Name Here
+                <br><br>
+                Brought my VTuber model to life through rigging.
+                <br><br>
+                <a href="ARTIST LINK HERE" target="_blank" rel="noopener">
+                    Visit their page ↗
+                </a>
+            </p>
+        </div>
+
+        <div class="card lore-card">
+            <h2>🌸 Illustrators</h2>
+            <p>
+                Artist: Artist Name Here
+                <br><br>
+                Created illustrations and character artwork.
+                <br><br>
+                <a href="ARTIST LINK HERE" target="_blank" rel="noopener">
+                    Visit their page ↗
+                </a>
+            </p>
+        </div>
+
+        <div class="card lore-card">
+            <h2>💗 Emote Artists</h2>
+            <p>
+                Artist: Artist Name Here
+                <br><br>
+                Created my emotes, badges, and stream graphics.
+                <br><br>
+                <a href="ARTIST LINK HERE" target="_blank" rel="noopener">
+                    Visit their page ↗
+                </a>
+            </p>
+        </div>
+
+        <div class="card lore-card">
+            <h2>🩵 3D Artists</h2>
+            <p>
+                Artist: Artist Name Here
+                <br><br>
+                Created 3D models and other assets.
+                <br><br>
+                <a href="ARTIST LINK HERE" target="_blank" rel="noopener">
+                    Visit their page ↗
+                </a>
+            </p>
+        </div>
+
+        <div class="card lore-card">
+            <h2>☁️ Other Contributors</h2>
+            <p>
+                Artist: Artist Name Here
+                <br><br>
+                Thank you for your contributions!
+                <br><br>
+                <a href="ARTIST LINK HERE" target="_blank" rel="noopener">
+                    Visit their page ↗
+                </a>
+            </p>
+        </div>
+
+    </div>
+
+    <div class="card" style="margin-top: 25px;">
+        <h2>♡ Please Respect the Artists</h2>
+        <p>
+            Put text here regarding stealing the art and being respectful of the artists and owners of the art
+        </p>
     </div>
 
 </div>
@@ -1386,6 +1548,67 @@ avatarUpload.addEventListener("change", function(event) {
     };
 
     reader.readAsDataURL(file);
+});
+
+// GALLERY IMAGE UPLOAD
+
+const galleryUpload = document.getElementById("galleryUpload");
+const galleryContainer = document.querySelector(".gallery");
+
+galleryUpload.addEventListener("change", function(event) {
+
+    const files = Array.from(event.target.files);
+
+    files.forEach(file => {
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select image files only.");
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function(e) {
+
+            const galleryItem = document.createElement("div");
+            galleryItem.className = "gallery-item";
+
+            const image = document.createElement("img");
+            image.src = e.target.result;
+            image.alt = "Gallery artwork";
+            image.draggable = false;
+
+            const label = document.createElement("span");
+            label.textContent = file.name;
+
+            galleryItem.appendChild(image);
+            galleryItem.appendChild(label);
+
+            galleryContainer.appendChild(galleryItem);
+
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+    galleryUpload.value = "";
+
+});
+
+
+// GALLERY PROTECTION
+
+galleryContainer.addEventListener("contextmenu", function(event) {
+    event.preventDefault();
+});
+
+galleryContainer.addEventListener("dragstart", function(event) {
+    event.preventDefault();
+});
+
+galleryContainer.addEventListener("selectstart", function(event) {
+    event.preventDefault();
 });
 
 // AUTOMATIC YEAR
