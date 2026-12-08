@@ -1774,9 +1774,15 @@ const pointer = new THREE.Vector2();
 
 const clickableMarkers = [];
 
+// GROUP THAT HOLDS THE ROOM AND ITS CLICKABLE MARKERS
+
+const modelRoot = new THREE.Group();
+
+scene.add(modelRoot);
+
 const markerGroup = new THREE.Group();
 
-scene.add(markerGroup);
+modelRoot.add(markerGroup);
 
 
 // ABOUT ME INFORMATION
@@ -1939,7 +1945,7 @@ function makeMarker(topic) {
 topics.forEach(makeMarker);
 
 
-// LOAD 3D ROOM
+// LOAD AND AUTOMATICALLY POSITION 3D ROOM
 
 const loader = new GLTFLoader();
 
@@ -1951,22 +1957,73 @@ loader.load(
 
         const roomModel = gltf.scene;
 
-        scene.add(roomModel);
+        // Add the room to the shared group
+        modelRoot.add(roomModel);
 
+        // Find the room's original dimensions
         const bounds = new THREE.Box3().setFromObject(roomModel);
 
-        const center = bounds.getCenter(
-            new THREE.Vector3()
+        const center = bounds.getCenter(new THREE.Vector3());
+
+        const size = bounds.getSize(new THREE.Vector3());
+
+        // Find the longest dimension of the room
+        const largestDimension = Math.max(
+            size.x,
+            size.y,
+            size.z
         );
 
-        controls.target.set(
-            center.x,
-            2.0,
-            center.z
+        // Resize the room so it fits a consistent space
+        const targetSize = 8;
+
+        const scale = targetSize / largestDimension;
+
+        modelRoot.scale.setScalar(scale);
+
+        // Center the room inside the viewing window
+        modelRoot.position.set(
+            -center.x * scale,
+            -center.y * scale,
+            -center.z * scale
         );
 
-        camera.lookAt(controls.target);
+        // Calculate the room's new bounding sphere
+        const scaledBounds = new THREE.Box3().setFromObject(modelRoot);
 
+        const sphere = scaledBounds.getBoundingSphere(
+            new THREE.Sphere()
+        );
+
+        // Aim the camera at the center of the room
+        controls.target.set(0, 0, 0);
+
+        // Calculate a camera distance that fits the room
+        const distance =
+            sphere.radius /
+            Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) *
+            1.25;
+
+        // Keep the same general viewing direction
+        const cameraDirection = new THREE.Vector3(
+            9.5,
+            7.4,
+            10.5
+        ).normalize();
+
+        camera.position.copy(
+            cameraDirection.multiplyScalar(distance)
+        );
+
+        // Update camera and controls
+        camera.lookAt(0, 0, 0);
+
+        controls.minDistance = distance * 0.5;
+        controls.maxDistance = distance * 2;
+
+        controls.update();
+
+        // Remove loading message
         loading.remove();
 
         resize();
@@ -1989,7 +2046,6 @@ loader.load(
     }
 
 );
-
 
 // RESPONSIVE VIEWPORT
 
